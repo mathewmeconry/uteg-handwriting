@@ -63,8 +63,14 @@ def draw(digits: list[np.ndarray], text: str, rng: np.random.Generator) -> torch
     # One writer per grade: their size and spacing vary a little from digit to digit.
     size = rng.uniform(0.85, 1.15)
     spacing = rng.normal(0.12, 0.12)
+    # Many write the decimals smaller than the whole digits, on the same baseline.
+    decimals = rng.uniform(0.6, 0.9) if rng.random() < 0.5 else 1.0
+    if "." in text:
+        whole = text.index(".")
+    else:
+        whole = 2 if text.startswith("10") else 1
     tops, bottoms = [], []
-    for symbol in text:
+    for index, symbol in enumerate(text):
         if symbol == ".":
             x += int(rng.integers(-1, 4))
             radius = rng.uniform(1.0, 2.4)
@@ -85,6 +91,8 @@ def draw(digits: list[np.ndarray], text: str, rng: np.random.Generator) -> torch
         pool = digits[int(symbol)]
         glyph = torch.from_numpy(pool[rng.integers(len(pool))])
         scale = size * rng.uniform(0.9, 1.1) * DIGIT / glyph.shape[0]
+        if index >= whole:
+            scale *= decimals
         height = max(4, round(glyph.shape[0] * scale))
         width = max(2, round(glyph.shape[1] * scale * rng.uniform(0.85, 1.15)))
         glyph = resize(glyph, height, width)
