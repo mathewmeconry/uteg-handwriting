@@ -1,0 +1,21 @@
+[project]
+name = "uteg-handwriting"
+version = "0.1.0"
+description = "Trains the model that reads handwritten grades on UTEG judging sheets"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2",
+    "pillow>=13.0.0",
+    "torch>=2.8",
+]
+
+[project.scripts]
+train = "uteg_handwriting.train:main"
+prepare-european = "uteg_handwriting.european:main"
+
+[build-system]
+requires = ["uv_build>=0.8"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

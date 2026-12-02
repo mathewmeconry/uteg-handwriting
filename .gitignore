@@ -1,0 +1,9 @@
+# Judges' handwriting and what is trained on it stay out of the repository.
+data/
+runs/
+*.pt
+*.pgm
+labels.csv
+
+.venv/
+__pycache__/
