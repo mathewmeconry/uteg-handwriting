@@ -102,11 +102,12 @@ def main():
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=0, help="runs with other seeds show the noise")
     parser.add_argument("--out", type=Path, default=Path("runs/reader.pt"))
     args = parser.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     model = Reader().to(device)
     if args.start:
         model.load_state_dict(torch.load(args.start, map_location=device))
@@ -121,7 +122,7 @@ def main():
         sources.append(load_european(args.european))
         weights.append(2.0)
     drawn = DataLoader(
-        Synthetic(sources, weights),
+        Synthetic(sources, weights, args.seed),
         batch_size=args.batch,
         num_workers=args.workers,
         collate_fn=collate,
