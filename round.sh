@@ -2,20 +2,21 @@
 # Trains one setup on each of the three writer groups, holding that group out, for each seed given.
 # The groups of one seed run at the same time. At the end it prints the best reading of each run.
 #
-#   ./round.sh <plain|european|own> <seed>...
+#   ./round.sh <plain|european|own|both> <seed>...
 #
 # Logs and models go to runs/<setup>-<group>-s<seed>.{log,pt}. WORKERS (default 4) sets the
 # loader processes per run.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-setup=${1:?usage: ./round.sh <plain|european|own> <seed>...}
+setup=${1:?usage: ./round.sh <plain|european|own|both> <seed>...}
 shift
 [ $# -gt 0 ] || { echo "give at least one seed" >&2; exit 1; }
 case $setup in
   plain) flags=() ;;
   european) flags=(--european data/european.npz) ;;
   own) flags=(--own-digits) ;;
+  both) flags=(--european data/european.npz --own-digits) ;;
   *) echo "unknown setup $setup" >&2; exit 1 ;;
 esac
 

@@ -48,7 +48,7 @@ It uses the GPU when PyTorch finds one (an NVIDIA driver is needed), otherwise t
 ## Comparing setups
 
 ```bash
-./round.sh <plain|european|own> <seed>...
+./round.sh <plain|european|own|both> <seed>...
 ```
 
 Trains the setup three times per seed, each time holding out another group of writers, and prints
