@@ -99,6 +99,9 @@ def draw(digits: list[np.ndarray], text: str, rng: np.random.Generator) -> torch
             radius = rng.uniform(1.0, 2.4)
             y = baseline - radius + rng.uniform(-1, 3)
             comma = rng.random() < 0.5
+            # Some write the point raised, halfway up the digits.
+            if not comma and rng.random() < 0.3:
+                y -= rng.uniform(0.25, 0.5) * size * DIGIT
             ys, xs = torch.meshgrid(torch.arange(3 * DIGIT), torch.arange(8 * DIGIT), indexing="ij")
             dot = (ys - y) ** 2 + (xs - x - radius) ** 2 <= radius**2
             if comma:
