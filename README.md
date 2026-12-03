@@ -26,7 +26,9 @@ Everything in `data/` stays out of the repository: it is judges' handwriting.
 pnpm --dir ../uteg-v3 export:strips $PWD/data/strips $PWD/data/cells/*
 ```
 
-It also prints how many cells the current digit model reads right, to compare with.
+It also prints how many cells the current digit model reads right, to compare with, and writes
+each writer's single digits to `data/strips/<writer>/digits/` where a cell could be cut into as
+many pieces as its grade has digits.
 
 ## Training
 
@@ -36,7 +38,19 @@ uv run train --mnist data/mnist --eval data/strips/js2 data/strips/mk --out runs
 
 - `--train-real <folders>`: also learn from real strips. Hold writers out with `--eval`, never
   single cells, or a writer's style is learnt and the numbers look better than they are.
+- `--own-digits`: also draw grades from the digits of the `--train-real` writers, so they are
+  seen in new grades and not only in the ones they wrote.
 - `--from <file>`: go on training a model.
 - `--steps`, `--batch`, `--lr`, `--workers`.
 
 It uses the GPU when PyTorch finds one (an NVIDIA driver is needed), otherwise the CPU.
+
+## Comparing setups
+
+```bash
+./round.sh <plain|european|own> <seed>...
+```
+
+Trains the setup three times per seed, each time holding out another group of writers, and prints
+how well each run read its held-out writers. Seeds differ by up to 80 of 738 cells, so compare
+setups over several seeds. `WORKERS` sets the loader processes per run (default 4).

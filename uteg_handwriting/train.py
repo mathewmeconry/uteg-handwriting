@@ -19,7 +19,7 @@ from torch.utils.data import DataLoader
 from .european import load_european
 from .model import STEP, Reader, encode, greedy
 from .strips import load_folder, thousandths, ways_written
-from .synth import Synthetic, load_mnist
+from .synth import Synthetic, load_digits, load_mnist
 
 
 def pad(strips: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
@@ -96,6 +96,9 @@ def main():
     parser.add_argument("--mnist", type=Path, required=True)
     parser.add_argument("--european", type=Path, help="digits from prepare-european")
     parser.add_argument("--train-real", type=Path, nargs="*", default=[])
+    parser.add_argument(
+        "--own-digits", action="store_true", help="also draw grades from the --train-real digits"
+    )
     parser.add_argument("--eval", type=Path, nargs="*", default=[])
     parser.add_argument("--from", dest="start", type=Path)
     parser.add_argument("--steps", type=int, default=20000)
@@ -120,6 +123,11 @@ def main():
     if args.european:
         # Judges write 1 and 7 the European way, which MNIST barely has.
         sources.append(load_european(args.european))
+        weights.append(2.0)
+    if args.own_digits:
+        # New grades in the judges' own hand, not only the ~1300 they wrote. Only from the
+        # training writers, so the held-out ones stay unseen.
+        sources.append(load_digits(args.train_real))
         weights.append(2.0)
     drawn = DataLoader(
         Synthetic(sources, weights, args.seed),

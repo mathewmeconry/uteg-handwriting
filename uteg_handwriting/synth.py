@@ -15,6 +15,7 @@ import torch.nn.functional as F
 from torch.utils.data import IterableDataset, get_worker_info
 
 from .model import HEIGHT
+from .strips import read_pgm
 
 DIGIT = 20
 """Height of a digit while drawing, as in MNIST."""
@@ -36,6 +37,28 @@ def load_mnist(folder: Path) -> list[np.ndarray]:
         rows, columns = np.nonzero(image > 76)
         cut = image[rows.min() : rows.max() + 1, columns.min() : columns.max() + 1]
         digits[label].append(cut.astype(np.float32) / 255)
+    return digits
+
+
+def load_digits(folders: list[Path]) -> list[list[np.ndarray]]:
+    """
+    The single digits uteg-v3 cut from the folders' cells (`digits/<name>-<index>-<digit>.pgm`),
+    as one list of float images per digit, like MNIST's.
+    """
+    digits: list[list[np.ndarray]] = [[] for _ in range(10)]
+    for folder in folders:
+        for path in (folder / "digits").glob("*.pgm"):
+            image = torch.from_numpy(read_pgm(path).astype(np.float32) / 255)
+            small = resize(image, DIGIT, max(2, round(image.shape[1] * DIGIT / image.shape[0])))
+            # Pen strokes are thin: shrunk to MNIST's size they turn faint, and the thinning in
+            # draw() would wipe them out. As full ink they are as thick as MNIST's at the least.
+            ink = small[small > 0.05]
+            if len(ink) == 0:
+                continue
+            small = (small / torch.quantile(ink, 0.75)).clamp(0, 1)
+            digits[int(path.stem.rsplit("-", 1)[1])].append(small.numpy())
+    if not all(digits):
+        raise ValueError("every digit needs at least one image; run export:strips again")
     return digits
 
 
