@@ -12,6 +12,7 @@ dependencies = [
 [project.scripts]
 train = "uteg_handwriting.train:main"
 prepare-european = "uteg_handwriting.european:main"
+export = "uteg_handwriting.export:main"
 
 [build-system]
 requires = ["uv_build>=0.8"]

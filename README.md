@@ -26,7 +26,7 @@ Everything in `data/` stays out of the repository: it is judges' handwriting.
 pnpm --dir ../uteg-v3 export:strips $PWD/data/strips $PWD/data/cells/*
 ```
 
-It also prints how many cells the current digit model reads right, to compare with, and writes
+It also prints how many cells the app's current reader reads right, and writes
 each writer's single digits to `data/strips/<writer>/digits/` where a cell could be cut into as
 many pieces as its grade has digits.
 
@@ -44,6 +44,14 @@ uv run train --mnist data/mnist --eval data/strips/js2 data/strips/mk --out runs
 - `--steps`, `--batch`, `--lr`, `--workers`.
 
 It uses the GPU when PyTorch finds one (an NVIDIA driver is needed), otherwise the CPU.
+
+## Into the app
+
+```bash
+uv run export runs/reader.pt ../uteg-v3/app/lib/scan/readerModel.json
+```
+
+Writes the weights as int8 with a scale per array, which reads the same as the floats.
 
 ## Comparing setups
 
